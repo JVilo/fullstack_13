@@ -7,42 +7,60 @@ const sequelize = new Sequelize(process.env.DATABASE_URL, {
   dialect: 'postgres'
 })
 
-class Note extends Model {}
-Note.init({
+class Blog extends Model {}
+Blog.init({
   id: {
     type: DataTypes.INTEGER,
     primaryKey: true,
     autoIncrement: true
   },
-  content: {
+  author: {
+    type: DataTypes.TEXT
+  },
+  url: {
     type: DataTypes.TEXT,
     allowNull: false
   },
-  important: {
-    type: DataTypes.BOOLEAN
+  title: {
+    type: DataTypes.TEXT,
+    allowNull: false
   },
-  date: {
-    type: DataTypes.DATE
+  likes: {
+    type: DataTypes.INTEGER,
+    defaultValue: 0
   }
 }, {
   sequelize,
   underscored: true,
   timestamps: false,
-  modelName: 'note'
+  modelName: 'blog'
 })
 
 app.use(express.json())
 
-app.get('/api/notes', async (req, res) => {
-  const notes = await Note.findAll()
-  res.json(notes)
+app.get('/api/blogs', async (req, res) => {
+  const blogs = await Blog.findAll()
+  res.json(blogs)
 })
 
-app.post('/api/notes', async (req, res) => {
-  console.log(req.body)
+app.post('/api/blogs', async (req, res) => {
   try {
-    const note = await Note.create({ ...req.body, date: new Date() })
-    return res.json(note)
+    const blog = await Blog.create(req.body)
+    return res.status(201).json(blog)
+  } catch (error) {
+    return res.status(400).json({ error })
+  }
+})
+
+app.delete('/api/blogs/:id', async (req, res) => {
+  const { id } = req.params
+  try {
+    const blog = await Blog.findByPk(id)
+    if (!blog) {
+      return res.status(404).json({ error: 'Blog not found' })
+    }
+    await blog.destroy()
+    return res.status(204).end()
   } catch (error) {
     return res.status(400).json({ error })
   }
