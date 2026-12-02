@@ -71,9 +71,31 @@ router.post('/', async (req, res, next) => {
 
 router.delete('/:id', blogFinder, async (req, res, next) => {
   try {
+    const token = getTokenFrom(req)
+    if (!token) {
+      return res.status(401).json({ error: 'token missing' })
+    }
+
+    const decodedToken = jwt.verify(token, SECRET)
+    if (!decodedToken.id) {
+      return res.status(401).json({ error: 'token invalid' })
+    }
+
+    const user = await User.findByPk(decodedToken.id)
+    if (!user) {
+      return res.status(401).json({ error: 'user not found' })
+    }
+
+    if (req.blog.userId !== user.id) {
+      return res.status(403).json({ error: 'only the creator can delete a blog' })
+    }
+
     await req.blog.destroy()
     res.status(204).end()
   } catch (error) {
+    if (error.name === 'JsonWebTokenError') {
+      return res.status(401).json({ error: 'token invalid' })
+    }
     next(error)
   }
 })
