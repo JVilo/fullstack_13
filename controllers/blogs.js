@@ -1,6 +1,16 @@
+const jwt = require('jsonwebtoken')
 const router = require('express').Router()
 
-const { Blog } = require('../models')
+const { SECRET } = require('../util/config')
+const { Blog, User } = require('../models')
+
+const getTokenFrom = (req) => {
+  const authorization = req.get('authorization')
+  if (authorization && authorization.toLowerCase().startsWith('bearer ')) {
+    return authorization.substring(7)
+  }
+  return null
+}
 
 const blogFinder = async (req, res, next) => {
   try {
@@ -16,7 +26,12 @@ const blogFinder = async (req, res, next) => {
 
 router.get('/', async (req, res, next) => {
   try {
-    const blogs = await Blog.findAll()
+    const blogs = await Blog.findAll({
+      include: {
+        model: User,
+        attributes: ['id', 'username', 'name']
+      }
+    })
     res.json(blogs)
   } catch (error) {
     next(error)
@@ -25,9 +40,31 @@ router.get('/', async (req, res, next) => {
 
 router.post('/', async (req, res, next) => {
   try {
-    const blog = await Blog.create(req.body)
+    const token = getTokenFrom(req)
+    if (!token) {
+      return res.status(401).json({ error: 'token missing' })
+    }
+
+    const decodedToken = jwt.verify(token, SECRET)
+    if (!decodedToken.id) {
+      return res.status(401).json({ error: 'token invalid' })
+    }
+
+    const user = await User.findByPk(decodedToken.id)
+    if (!user) {
+      return res.status(401).json({ error: 'user not found' })
+    }
+
+    const blog = await Blog.create({
+      ...req.body,
+      userId: user.id
+    })
+
     return res.status(201).json(blog)
   } catch (error) {
+    if (error.name === 'JsonWebTokenError') {
+      return res.status(401).json({ error: 'token invalid' })
+    }
     next(error)
   }
 })
