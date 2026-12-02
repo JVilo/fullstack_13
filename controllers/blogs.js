@@ -33,4 +33,14 @@ router.delete('/:id', blogFinder, async (req, res) => {
   res.status(204).end()
 })
 
+router.put('/:id', blogFinder, async (req, res) => {
+  try {
+    req.blog.likes = req.body.likes
+    await req.blog.save()
+    res.json(req.blog)
+  } catch (error) {
+    return res.status(400).json({ error })
+  }
+})
+
 module.exports = router
