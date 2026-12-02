@@ -6,10 +6,17 @@ const errorHandler = (error, req, res, next) => {
     error.name === 'SequelizeDatabaseError' ||
     error.name === 'SequelizeUniqueConstraintError'
   ) {
-    return res.status(400).json({ error: error.message })
+    const messages = Array.isArray(error.errors)
+      ? error.errors.map((e) => e.message)
+      : [error.message]
+    return res.status(400).json({ error: messages })
   }
 
-  return res.status(500).json({ error: 'Internal server error' })
+  if (error.name === 'SequelizeDatabaseError') {
+    return res.status(400).json({ error: [error.message] })
+  }
+
+  return res.status(500).json({ error: ['Internal server error'] })
 }
 
 module.exports = {
