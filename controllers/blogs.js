@@ -51,7 +51,8 @@ router.get('/', async (req, res, next) => {
         model: User,
         attributes: ['id', 'username', 'name']
       },
-      where
+      where,
+      order: [['likes', 'DESC']]
     })
     res.json(blogs)
   } catch (error) {
