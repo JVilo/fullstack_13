@@ -19,7 +19,6 @@
     "dev": "nodemon index.js",
     "test": "TESTING=true node --test --test-concurrency=1 tests/api_ch3.test.js",
     "start:test": "TESTING=true node index.js"
-
   },
   "devDependencies": {
     "nodemon": "^3.1.14"
@@ -30,6 +29,7 @@
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.23.1",
-    "sequelize": "^6.37.8"
+    "sequelize": "^6.37.8",
+    "umzug": "^3.8.3"
   }
 }

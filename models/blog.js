@@ -2,6 +2,7 @@ const { Model, DataTypes } = require('sequelize')
 const { sequelize } = require('../util/db')
 
 class Blog extends Model {}
+
 Blog.init({
   id: {
     type: DataTypes.INTEGER,
@@ -26,7 +27,7 @@ Blog.init({
 }, {
   sequelize,
   underscored: true,
-  timestamps: false,
+  timestamps: true,
   modelName: 'blog'
 })
 
