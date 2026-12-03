@@ -13,6 +13,10 @@ const resetRouter = require('./controllers/reset')
 
 app.use(express.json())
 
+app.get('/', (req, res) => {
+  res.sendStatus(200)
+})
+
 app.use('/api/blogs', blogsRouter)
 app.use('/api/users', usersRouter)
 app.use('/api/authors', authorsRouter)
