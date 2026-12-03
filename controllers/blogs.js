@@ -124,7 +124,12 @@ router.delete('/:id', blogFinder, async (req, res, next) => {
 
 router.put('/:id', blogFinder, async (req, res, next) => {
   try {
-    req.blog.likes = req.body.likes
+    if (req.body.likes !== undefined) {
+      req.blog.likes = req.body.likes
+    }
+    if (req.body.year !== undefined) {
+      req.blog.year = req.body.year
+    }
     await req.blog.save()
     res.json(req.blog)
   } catch (error) {
