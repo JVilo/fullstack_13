@@ -1,9 +1,14 @@
 const { Sequelize } = require('sequelize')
-const { DATABASE_URL } = require('./config')
+const { DATABASE_URL, TEST_DATABASE_URL } = require('./config')
 
-const sequelize = new Sequelize(process.env.DATABASE_URL, {
+const dbUrl = process.env.TESTING === 'true'
+  ? TEST_DATABASE_URL
+  : DATABASE_URL
+
+const sequelize = new Sequelize(dbUrl, {
   dialect: 'postgres'
 })
+
 const connectToDatabase = async () => {
   try {
     await sequelize.authenticate()
