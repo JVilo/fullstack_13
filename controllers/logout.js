@@ -1,4 +1,6 @@
+const jwt = require('jsonwebtoken')
 const router = require('express').Router()
+const { SECRET } = require('../util/config')
 const { Session } = require('../models')
 
 const getTokenFrom = (req) => {
@@ -17,12 +19,17 @@ router.delete('/', async (req, res, next) => {
       return res.status(401).json({ error: 'token missing' })
     }
 
+    jwt.verify(token, SECRET)
+
     await Session.destroy({
       where: { token }
     })
 
     return res.status(204).end()
   } catch (error) {
+    if (error.name === 'JsonWebTokenError') {
+      return res.status(401).json({ error: 'token invalid' })
+    }
     next(error)
   }
 })

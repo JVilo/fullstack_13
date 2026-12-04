@@ -28,7 +28,13 @@ ReadingList.init({
   sequelize,
   underscored: true,
   timestamps: false,
-  modelName: 'readingList'
+  modelName: 'readingList',
+  indexes: [
+    {
+      unique: true,
+      fields: ['user_id', 'blog_id']
+    }
+  ]
 })
 
 module.exports = ReadingList

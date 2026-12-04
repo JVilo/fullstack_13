@@ -39,7 +39,7 @@ router.put('/:id', tokenExtractor, async (req, res, next) => {
     }
 
     if (readingList.userId !== req.user.id) {
-      return res.status(403).json({ error: 'only the owner can update this reading list item' })
+      return res.status(401).json({ error: 'only the owner can update this reading list item' })
     }
 
     if (typeof req.body.read !== 'boolean') {
