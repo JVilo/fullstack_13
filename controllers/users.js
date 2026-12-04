@@ -27,6 +27,13 @@ router.post('/', async (req, res, next) => {
 
 router.get('/:id', async (req, res, next) => {
   try {
+    const where = {}
+    if (req.query.read === 'true') {
+      where.read = true
+    } else if (req.query.read === 'false') {
+      where.read = false
+    }
+
     const user = await User.findByPk(req.params.id, {
       attributes: { exclude: ['createdAt', 'updatedAt'] },
       include: [
@@ -39,7 +46,8 @@ router.get('/:id', async (req, res, next) => {
           as: 'readings',
           attributes: { exclude: ['userId', 'createdAt', 'updatedAt'] },
           through: {
-            attributes: ['read', 'id']
+            attributes: ['read', 'id'],
+            where
           }
         }
       ]
